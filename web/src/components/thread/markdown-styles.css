@@ -1,0 +1,73 @@
+/* ── Dark-mode markdown styles ── */
+.markdown-content code:not(pre code) {
+  background-color: var(--chat-surface, #2f2f2f);
+  color: var(--chat-text-primary, #ececec);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-size: 0.875em;
+  border: 1px solid var(--chat-border, hsla(0, 0%, 100%, 0.08));
+}
+
+.markdown-content a {
+  color: var(--chat-accent, #00a8a8);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.markdown-content a:hover {
+  color: var(--chat-accent-hover, #00c9c9);
+  text-decoration: underline;
+}
+
+.markdown-content blockquote {
+  border-left: 3px solid var(--chat-accent, #00a8a8);
+  padding-left: 1rem;
+  color: var(--chat-text-secondary, #b4b4b4);
+}
+
+.markdown-content pre {
+  overflow-x: auto;
+  border-radius: 0 0 8px 8px;
+}
+
+.markdown-content table {
+  border-collapse: collapse;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.markdown-content th,
+.markdown-content td {
+  border: 1px solid var(--chat-border, hsla(0, 0%, 100%, 0.08));
+  padding: 10px 14px;
+  color: var(--chat-text-primary, #ececec);
+}
+
+.markdown-content th {
+  background-color: var(--chat-surface, #2f2f2f);
+  font-weight: 600;
+  text-align: left;
+}
+
+.markdown-content tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.markdown-content tr:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.markdown-content hr {
+  border-color: var(--chat-border, hsla(0, 0%, 100%, 0.08));
+}
+
+.markdown-content img {
+  border-radius: 8px;
+  max-width: 100%;
+}
+
+/* ── KaTeX overrides for dark bg ── */
+.markdown-content .katex {
+  color: var(--chat-text-primary, #ececec);
+}

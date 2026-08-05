@@ -1,0 +1,108 @@
+services:
+    redis:
+        image: redis:7-alpine
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 5s
+            timeout: 1s
+            retries: 5
+        ports:
+            - "6379:6379"
+        restart: unless-stopped
+
+    postgres:
+        image: pgvector/pgvector:pg17
+        ports:
+            - "5433:5432"
+        environment:
+            POSTGRES_DB: ${POSTGRES_DB:-knowledgeai}
+            POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER must be set in .env}
+            # Compose's `${VAR:?error}` syntax fails the stack at start if the
+            # secret is missing, instead of silently using a weak default.
+            # Generate a strong password (e.g. `openssl rand -base64 32`).
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env (use a strong value)}
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+            start_period: 10s
+            timeout: 1s
+            retries: 5
+            interval: 5s
+        restart: unless-stopped
+
+    api:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        ports:
+            - "8000:8000"
+        depends_on:
+            redis:
+                condition: service_healthy
+            postgres:
+                condition: service_healthy
+        environment:
+            # All secrets are pulled from the host env (loaded from .env);
+            # compose fails to start if any is missing. NEVER reintroduce
+            # plaintext secret defaults here — they leak into git via the
+            # compose file even when .env itself is gitignored.
+            DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must be set in .env}
+            PGVECTOR_CONNECTION_STRING: ${PGVECTOR_CONNECTION_STRING:?PGVECTOR_CONNECTION_STRING must be set in .env}
+            REDIS_URI: ${REDIS_URI:-redis://redis:6379}
+            PGVECTOR_COLLECTION_NAME: ${PGVECTOR_COLLECTION_NAME:-ingest}
+            JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set (>= 32 chars)}
+            REFRESH_SECRET_KEY: ${REFRESH_SECRET_KEY:?REFRESH_SECRET_KEY must be set (>= 32 chars)}
+            API_KEY_ENCRYPTION_KEY: ${API_KEY_ENCRYPTION_KEY:?API_KEY_ENCRYPTION_KEY must be set (Fernet key)}
+            SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+            APP_ENVIRONMENT: ${APP_ENVIRONMENT:-development}
+            NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+            APP_NAME: ${APP_NAME:-KnowledgeAI}
+            API_V1_PREFIX: /api/v1
+            AUTH_PREFIX: /api/v1/auth
+            USER_PREFIX: /api/v1/user
+            LOG_LEVEL: ${LOG_LEVEL:-INFO}
+            LOG_DIR: logs
+            FILE_UPLOAD_DIR: uploads
+        volumes:
+            - ./:/app
+            - ./uploads:/app/uploads
+            - ./logs:/app/logs
+        restart: unless-stopped
+
+    worker:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        command: ["rq", "worker", "document-indexing", "--url", "redis://redis:6379"]
+        depends_on:
+            redis:
+                condition: service_healthy
+            postgres:
+                condition: service_healthy
+        environment:
+            DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must be set in .env}
+            PGVECTOR_CONNECTION_STRING: ${PGVECTOR_CONNECTION_STRING:?PGVECTOR_CONNECTION_STRING must be set in .env}
+            REDIS_URI: ${REDIS_URI:-redis://redis:6379}
+            PGVECTOR_COLLECTION_NAME: ${PGVECTOR_COLLECTION_NAME:-ingest}
+            JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set (>= 32 chars)}
+            REFRESH_SECRET_KEY: ${REFRESH_SECRET_KEY:?REFRESH_SECRET_KEY must be set (>= 32 chars)}
+            API_KEY_ENCRYPTION_KEY: ${API_KEY_ENCRYPTION_KEY:?API_KEY_ENCRYPTION_KEY must be set (Fernet key)}
+            SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+            APP_ENVIRONMENT: ${APP_ENVIRONMENT:-development}
+            NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+            APP_NAME: ${APP_NAME:-KnowledgeAI}
+            API_V1_PREFIX: /api/v1
+            AUTH_PREFIX: /api/v1/auth
+            USER_PREFIX: /api/v1/user
+            LOG_LEVEL: ${LOG_LEVEL:-INFO}
+            LOG_DIR: logs
+            FILE_UPLOAD_DIR: uploads
+        volumes:
+            - ./:/app
+            - ./uploads:/app/uploads
+            - ./logs:/app/logs
+        restart: unless-stopped
+
+volumes:
+    postgres_data:

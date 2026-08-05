@@ -1,0 +1,265 @@
+@import "tailwindcss";
+
+@plugin "tailwindcss-animate";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* ── Light-mode chat palette ── */
+  --chat-sidebar: #f9fafb;
+  --chat-main: #ffffff;
+  --chat-surface: #f3f4f6;
+  --chat-surface-hover: #e5e7eb;
+  --chat-surface-active: #d1d5db;
+  --chat-border: hsla(0, 0%, 0%, 0.08);
+  --chat-border-strong: hsla(0, 0%, 0%, 0.15);
+  --chat-text-primary: #111827;
+  --chat-text-secondary: #4b5563;
+  --chat-text-tertiary: #9ca3af;
+  --chat-accent: #0d9488;
+  --chat-accent-hover: #0f766e;
+  --chat-accent-soft: rgba(13, 148, 136, 0.1);
+  --chat-user-bubble: #f3f4f6;
+  --chat-danger: #ef4444;
+  --chat-danger-soft: rgba(239, 68, 68, 0.1);
+  --chat-scrollbar: #d1d5db;
+  --chat-scrollbar-hover: #9ca3af;
+
+  /* ── shadcn design tokens ── */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.87 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.87 0 0);
+}
+
+.dark {
+  /* ── Dark-mode chat palette ── */
+  --chat-sidebar: #171717;
+  --chat-main: #212121;
+  --chat-surface: #2f2f2f;
+  --chat-surface-hover: #3a3a3a;
+  --chat-surface-active: #404040;
+  --chat-border: hsla(0, 0%, 100%, 0.08);
+  --chat-border-strong: hsla(0, 0%, 100%, 0.15);
+  --chat-text-primary: #ececec;
+  --chat-text-secondary: #b4b4b4;
+  --chat-text-tertiary: #7a7a7a;
+  --chat-accent: #00a8a8;
+  --chat-accent-hover: #00c9c9;
+  --chat-accent-soft: rgba(0, 168, 168, 0.12);
+  --chat-user-bubble: #2f2f2f;
+  --chat-danger: #ef4444;
+  --chat-danger-soft: rgba(239, 68, 68, 0.12);
+  --chat-scrollbar: #4a4a4a;
+  --chat-scrollbar-hover: #5a5a5a;
+
+  /* ── shadcn dark tokens ── */
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.145 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.396 0.141 25.723);
+  --destructive-foreground: oklch(0.637 0.237 25.331);
+  --border: oklch(0.269 0 0);
+  --input: oklch(0.269 0 0);
+  --ring: oklch(0.439 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(0.269 0 0);
+  --sidebar-ring: oklch(0.439 0 0);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  :root {
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+  }
+
+  .dark {
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+  }
+}
+
+@layer utilities {
+  .shadow-inner-right {
+    box-shadow: inset -9px 0 6px -1px rgb(0 0 0 / 0.02);
+  }
+
+  .shadow-inner-left {
+    box-shadow: inset 9px 0 6px -1px rgb(0 0 0 / 0.02);
+  }
+}
+
+/* ── Chat scrollbar ── */
+.chat-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.chat-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.chat-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--chat-scrollbar);
+  border-radius: 999px;
+}
+.chat-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--chat-scrollbar-hover);
+}
+
+/* ── Thin scrollbar variant ── */
+.chat-scrollbar-thin::-webkit-scrollbar {
+  width: 4px;
+}
+.chat-scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.chat-scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--chat-scrollbar);
+  border-radius: 999px;
+}
+
+/* ── Input glow effect ── */
+.chat-input-glow {
+  box-shadow: 0 0 0 1px var(--chat-border),
+    0 0 15px -3px rgba(0, 168, 168, 0),
+    0 4px 24px -4px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.3s ease;
+}
+.chat-input-glow:focus-within {
+  box-shadow: 0 0 0 1px var(--chat-accent),
+    0 0 20px -3px rgba(0, 168, 168, 0.12),
+    0 4px 24px -4px rgba(0, 0, 0, 0.1);
+}
+
+/* ── Fade gradient helpers ── */
+.chat-fade-top {
+  background: linear-gradient(
+    to bottom,
+    var(--chat-main) 0%,
+    transparent 100%
+  );
+}
+.chat-fade-bottom {
+  background: linear-gradient(
+    to top,
+    var(--chat-main) 0%,
+    transparent 100%
+  );
+}
+
+/* ── Pulse animation for loading dots ── */
+@keyframes chat-pulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+/* ── Sparkle icon container ── */
+.ai-avatar {
+  background: linear-gradient(135deg, var(--chat-accent), #008080);
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}

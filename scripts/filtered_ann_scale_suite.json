@@ -1,0 +1,45 @@
+{
+  "suite_name": "filtered-ann-scale-certification",
+  "suite_version": "2026.04",
+  "description": "Large-corpus filtered ANN benchmark scaffold for enterprise retrieval backends.",
+  "datasets": [
+    {
+      "dataset_id": "synthetic-multi-tenant-10m",
+      "target_chunk_count": 10000000,
+      "tenant_cardinality": 500,
+      "document_versions_per_tenant": 2000
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "tenant-and-version-filtered-retrieval",
+      "query_template": "policy architecture controls citation [7]",
+      "top_k": 32,
+      "filters": {
+        "tenant_id": "{tenant_id}",
+        "document_version_id": {
+          "$in": "{eligible_version_ids}"
+        }
+      },
+      "sla": {
+        "p95_latency_ms": 1200,
+        "min_recall_at_k": 0.85
+      }
+    },
+    {
+      "scenario_id": "strict-acl-filtered-retrieval",
+      "query_template": "incident response section 4.2",
+      "top_k": 24,
+      "filters": {
+        "tenant_id": "{tenant_id}",
+        "acl_tags": {
+          "$in": "{principal_tags}"
+        }
+      },
+      "sla": {
+        "p95_latency_ms": 1400,
+        "min_recall_at_k": 0.8
+      }
+    }
+  ]
+}

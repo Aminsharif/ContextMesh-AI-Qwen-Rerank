@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(venv/python.exe -m scripts.bench_bm25_latency)",
+      "Bash(venv/python.exe -m scripts.explain_bm25)"
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+[project]
+name = "contextmesh-ai"
+version = "0.1.0"
+description = "ContextMesh-AI: production-grade RAG service"
+requires-python = ">=3.10"
+
+[tool.pyright]
+include = ["app", "alembic"]
+exclude = [
+    "**/__pycache__",
+    "**/.venv",
+    "**/venv",
+    "node_modules",
+    "web",
+    "scratch",
+    "tests",
+]
+typeCheckingMode = "basic"
+pythonVersion = "3.11"
+reportMissingImports = "warning"
+reportMissingTypeStubs = "none"
+reportPrivateImportUsage = "none"
+reportUnusedImport = "warning"
+reportUnusedVariable = "warning"
+reportGeneralTypeIssues = "warning"
+reportOptionalMemberAccess = "warning"
+reportOptionalCall = "warning"
+reportOptionalIterable = "warning"
+reportOptionalSubscript = "warning"
+reportArgumentType = "warning"
+reportReturnType = "warning"
+reportAssignmentType = "warning"
+reportCallIssue = "warning"
+reportRedeclaration = "warning"
+
+[tool.mypy]
+python_version = "3.11"
+files = ["app"]
+exclude = ["scratch", "tests", "venv", "node_modules", "web"]
+strict_equality = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+ignore_missing_imports = true
+follow_imports = "silent"
+no_implicit_optional = true
+check_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_defs = false
+
+[[tool.mypy.overrides]]
+module = [
+    "langchain_*",
+    "weaviate.*",
+    "qdrant_client.*",
+    "pgvector.*",
+    "pypdf.*",
+    "sentence_transformers.*",
+    "redis.*",
+    "rq.*",
+]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["alembic/versions", "scratch", "venv", "node_modules", "web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B008"]

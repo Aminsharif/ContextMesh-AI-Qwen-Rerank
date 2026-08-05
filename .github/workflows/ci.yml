@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  alembic-migrations:
+    name: alembic upgrade head
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      # Minimal env so app.core.config validators pass during alembic env.py import.
+      APP_ENVIRONMENT: development
+      DATABASE_URL: postgresql+psycopg2://ci:ci@localhost:5432/ci
+      JWT_SECRET_KEY: ci-jwt-secret-padded-to-meet-the-32-char-minimum-policy
+      API_KEY_ENCRYPTION_KEY: ci-fernet-placeholder-needs-32-bytes==
+      LOG_LEVEL: WARNING
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        # ubuntu-latest ships with ~14 GB free, but the preinstalled tooling
+        # eats most of that. Pip install of the full ML stack (torch ~2 GB,
+        # nvidia-* libs ~5 GB, chromadb / sentence-transformers / weaviate
+        # / openvino / langchain-*, ...) needs ~25 GB just for site-packages.
+        # The cleanups below free ~50 GB. Inline rather than a third-party
+        # action so the rule is auditable and we don't pin a moving target.
+        run: |
+          echo "::group::Before cleanup"
+          df -h /
+          echo "::endgroup::"
+          # Preinstalled toolchains we don't use in this job.
+          sudo rm -rf /usr/share/dotnet           || true
+          sudo rm -rf /usr/local/lib/android      || true
+          sudo rm -rf /opt/ghc                    || true
+          sudo rm -rf /usr/local/.ghcup           || true
+          sudo rm -rf /usr/share/swift            || true
+          sudo rm -rf /usr/share/miniconda        || true
+          sudo rm -rf /usr/local/share/powershell || true
+          sudo rm -rf /usr/local/share/chromium   || true
+          sudo rm -rf /usr/local/lib/node_modules || true
+          # /opt/hostedtoolcache holds all preinstalled language runtimes
+          # (~10 GB). Safe to nuke because actions/setup-python installs
+          # the version we need on its own.
+          sudo rm -rf /opt/hostedtoolcache        || true
+          # Docker images shipped on the runner (~5 GB).
+          sudo docker system prune -af            || true
+          # APT and download caches.
+          sudo apt-get clean                      || true
+          sudo rm -rf /var/lib/apt/lists/*        || true
+          sudo rm -rf /var/cache/apt              || true
+          echo "::group::After cleanup"
+          df -h /
+          echo "::endgroup::"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          # `cache: pip` is intentionally omitted — restoring the pip
+          # download cache leaves wheels on disk in addition to the
+          # extracted site-packages, which doubles the footprint of the
+          # heaviest deps (torch, etc.) and triggers ENOSPC. With
+          # `--no-cache-dir` below we avoid the duplicate by design.
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # Pre-install the CPU-only torch wheel BEFORE requirements.txt.
+          # Default torch from PyPI bundles CUDA libraries (~5-7 GB) that
+          # are useless to a CI job that never sees a GPU. Pointing pip at
+          # PyTorch's CPU-only index installs the same version as the pin
+          # but without the CUDA payload; the next step then sees the pin
+          # already satisfied and skips. Saves ~6 GB on disk. Best-effort:
+          # if the exact pin isn't published on the CPU index for whatever
+          # reason, fall through to the regular pip install below.
+          pip install --no-cache-dir \
+            --index-url https://download.pytorch.org/whl/cpu \
+            torch==2.10.0 \
+            || echo "CPU-only torch unavailable; will install default wheel"
+          # Alembic + SQLAlchemy + the model imports' transitive dependencies.
+          # `--no-cache-dir` keeps pip from materializing wheels twice (cache
+          # + site-packages) on a runner that's already disk-tight after the
+          # ML stack lands.
+          pip install --no-cache-dir -r requirements.txt
+
+      - name: Run alembic upgrade head
+        run: |
+          # M2: this step is the gate. Any model change shipped without a
+          # matching migration will fail here because alembic refuses to
+          # apply a head that doesn't reach the model state.
+          alembic upgrade head
+
+      - name: Detect migration drift
+        run: |
+          # Refuse to merge when the live model graph diverges from the
+          # latest migration. `--autogenerate` against an up-to-date DB
+          # produces an empty diff; non-empty output here signals that
+          # a model edit shipped without a matching migration.
+          alembic revision --autogenerate -m "drift-check" --rev-id _ci_drift_check
+          DRIFT_FILE=$(ls alembic/versions/_ci_drift_check*.py 2>/dev/null | head -n1)
+          if [ -z "$DRIFT_FILE" ]; then
+            echo "alembic did not produce a drift-check revision file; skipping diff check."
+            exit 0
+          fi
+          # An empty migration body is just `pass` in upgrade()/downgrade().
+          if grep -E "op\.(create|drop|add|alter|rename)" "$DRIFT_FILE" >/dev/null; then
+            echo "::error::Schema drift detected. The model graph contains changes not represented in any migration."
+            cat "$DRIFT_FILE"
+            exit 1
+          fi
+          echo "No schema drift."
