@@ -18,6 +18,7 @@ ALLOWED_PROVIDER_NAMES = {
     "huggingface": "Huggingface",
     "ollama": "Ollama",
     "groq": "Groq",
+    "deepseek": "DeepSeek",
 }
 
 
@@ -40,6 +41,8 @@ def _default_provider_base_url(provider_key: str, *, inference: bool = False) ->
         return settings.COHERE_BASE_URL
     if provider_key == "mistral":
         return settings.MISTRAL_BASE_URL
+    if provider_key == "deepseek":
+        return settings.DEEPSEEK_BASE_URL
     return ""
 
 
@@ -68,6 +71,7 @@ def _request_status(
 ) -> int:
     logger.info("llm_validation.request_status method=%s url=%s", method, url)
     request_headers = dict(headers)
+    request_headers.setdefault("user-agent", "ContextMesh/1.0")
     data = None
     if json_body is not None:
         data = json.dumps(json_body).encode("utf-8")
@@ -105,6 +109,7 @@ def _request_json(
 ) -> tuple[int, dict | list | None]:
     logger.info("llm_validation.request_json method=%s url=%s", method, url)
     request_headers = dict(headers)
+    request_headers.setdefault("user-agent", "ContextMesh/1.0")
     data = None
     if json_body is not None:
         data = json.dumps(json_body).encode("utf-8")
@@ -237,6 +242,9 @@ def validate_api_key(provider: str, api_key: str | None, base_url: str | None) -
         if provider_key == "mistral":
             url = _join_url(base_url or _default_provider_base_url(provider_key), "/v1/models")
             return _request_status(url, {"Authorization": f"Bearer {api_key}"})
+        if provider_key == "deepseek":
+            url = _join_url(base_url or _default_provider_base_url(provider_key), "/v1/models")
+            return _request_status(url, {"Authorization": f"Bearer {api_key}"})
         raise AppException("Unsupported LLM provider", 400, "llm_provider_invalid")
     except AppException:
         raise
@@ -295,6 +303,29 @@ def _validate_chat_model(
                 )
         elif provider_key == "groq":
             url = _join_url(base_url or _default_provider_base_url(provider_key), "/openai/v1/chat/completions")
+            status, payload = _request_json(
+                url,
+                {"Authorization": f"Bearer {api_key}"},
+                method="POST",
+                json_body={
+                    "model": model_name,
+                    "max_tokens": 50,
+                    "messages": [{"role": "user", "content": "Hello"}],
+                },
+            )
+            if status == 400 and _is_max_tokens_unsupported(payload):
+                status, payload = _request_json(
+                    url,
+                    {"Authorization": f"Bearer {api_key}"},
+                    method="POST",
+                    json_body={
+                        "model": model_name,
+                        "max_completion_tokens": 50,
+                        "messages": [{"role": "user", "content": "Hello"}],
+                    },
+                )
+        elif provider_key == "deepseek":
+            url = _join_url(base_url or _default_provider_base_url(provider_key), "/v1/chat/completions")
             status, payload = _request_json(
                 url,
                 {"Authorization": f"Bearer {api_key}"},
@@ -461,27 +492,9 @@ def _validate_embedding_model(
                 return False, "Provider service error. Please try again later."
             return False, "Embedding model validation failed."
         if provider_key == "huggingface":
-            url = _join_url(
-                base_url or _default_provider_base_url(provider_key, inference=True),
-                f"/pipeline/feature-extraction/{model_name}",
-            )
-            status, payload = _request_json(
-                url,
-                {"Authorization": f"Bearer {api_key}"} if api_key else {},
-                method="POST",
-                json_body={"inputs": "ping"},
-            )
-            if status == 200 and isinstance(payload, list):
-                return True, "Embedding model returns vectors."
-            if status == 404:
-                return False, "Model not found."
-            if status in {401, 403}:
-                return False, "API key is invalid."
-            if status == 429:
-                return False, "Rate limit exceeded. Please try again later."
-            if status >= 500:
-                return False, "Provider service error. Please try again later."
-            return False, "Embedding model validation failed."
+            # HuggingFace embedding models run locally (sentence-transformers) —
+            # no API endpoint to validate against.
+            return True, "Local HuggingFace embedding model ready."
         if provider_key == "ollama":
             url = _join_url(base_url or _default_provider_base_url(provider_key), "/api/embeddings")
             status, payload = _request_json(

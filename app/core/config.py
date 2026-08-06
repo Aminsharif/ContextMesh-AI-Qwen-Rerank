@@ -126,6 +126,7 @@ class Settings(BaseSettings):
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     COHERE_BASE_URL: str = "https://api.cohere.ai"
     MISTRAL_BASE_URL: str = "https://api.mistral.ai"
+    DEEPSEEK_BASE_URL: str = "https://api.deepseek.com"
     DB_NAME: str | None = None
     DB_USER: str | None = None
     DEFAULT_POSTGRES_USER: str | None = None

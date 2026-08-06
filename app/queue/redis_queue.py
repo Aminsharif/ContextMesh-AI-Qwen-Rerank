@@ -80,10 +80,9 @@ def enqueue_document_indexing(document_id: str, job_id: str, priority: int) -> s
             job_id,
             document_id,
         )
-        if getattr(settings, "INDEXING_WORKER_LOCAL_FALLBACK", False):
-            logger.info("queue.document_indexing using local fallback thread")
-            _run_local_fallback("app.worker.indexing.process_document_indexing", document_id, job_id)
-            return f"local_fallback:{uuid4()}"
+        logger.info("queue.document_indexing using local fallback thread (no worker available)")
+        _run_local_fallback("app.worker.indexing.process_document_indexing", document_id, job_id)
+        return f"local_fallback:{uuid4()}"
 
     rq_job = queue.enqueue(
         "app.worker.indexing.process_document_indexing",
@@ -117,10 +116,9 @@ def enqueue_url_indexing(document_id: str, job_id: str, config: dict, force_upda
             job_id,
             document_id,
         )
-        if getattr(settings, "INDEXING_WORKER_LOCAL_FALLBACK", False):
-            logger.info("queue.url_indexing using local fallback thread")
-            _run_local_fallback("app.worker.indexing.process_url_indexing", document_id, job_id, config, force_update)
-            return f"local_fallback:{uuid4()}"
+        logger.info("queue.url_indexing using local fallback thread (no worker available)")
+        _run_local_fallback("app.worker.indexing.process_url_indexing", document_id, job_id, config, force_update)
+        return f"local_fallback:{uuid4()}"
 
     rq_job = queue.enqueue(
         "app.worker.indexing.process_url_indexing",

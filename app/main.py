@@ -127,6 +127,7 @@ def create_app() -> FastAPI:
                 try:
                     postgres_cm = AsyncPostgresSaver.from_conn_string(candidate_uri)
                     postgres_saver = await postgres_cm.__aenter__()
+                    await postgres_saver.setup()
                     langgraph_resources["postgres_cm"] = postgres_cm
                     checkpointer = postgres_saver
                     logger.info("langgraph.postgres.ready uri=%s", candidate_uri)

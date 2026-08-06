@@ -29,6 +29,7 @@ DEFAULT_PROVIDER_REGISTRY = {
     "huggingface": "huggingface_provider.HuggingfaceProvider",
     "ollama": "ollama_provider.OllamaProvider",
     "groq": "groq_provider.GroqProvider",
+    "deepseek": "deepseek_provider.DeepSeekProvider",
 }
 
 def get_message_text(msg: AnyMessage) -> str:
@@ -191,11 +192,19 @@ def load_chat_model(_fully_specified_name: str) -> BaseChatModel:
         provider_key, model, api_key, base_url = _resolve_chat_config_from_settings(db)
     provider_class = _resolve_provider_class(provider_key)
     provider_kwargs: dict[str, str] = {}
-    if provider_key in {"openai", "huggingface"}:
+    if provider_key in {"openai", "huggingface", "deepseek"}:
         if api_key:
             provider_kwargs["api_key"] = api_key
+        # Ensure base_url includes /v1/ for OpenAI-compatible APIs
         if base_url:
-            provider_kwargs["base_url"] = base_url
+            url = base_url.rstrip("/")
+            if not url.endswith("/v1"):
+                url += "/v1"
+            provider_kwargs["base_url"] = url
+        elif provider_key == "deepseek":
+            provider_kwargs["base_url"] = "https://api.deepseek.com/v1"
+        else:
+            provider_kwargs["base_url"] = "https://api.openai.com/v1"
     elif provider_key in {"anthropic", "gemini", "groq"}:
         if api_key:
             provider_kwargs["api_key"] = api_key

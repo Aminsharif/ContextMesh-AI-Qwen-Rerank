@@ -51,16 +51,14 @@ def get_embeddings_model(db: Session) -> Embeddings:
     if provider == "openai":
         from langchain_openai import OpenAIEmbeddings
 
-        # Build kwargs and ACTUALLY pass them. The previous version built
-        # `kwargs` but called OpenAIEmbeddings(model=..., api_key=...)
-        # directly, dropping `base_url` on the floor. Also wires the
-        # request timeout so a stalled upstream doesn't hang ingest.
         kwargs: dict[str, object] = {"request_timeout": _embedding_timeout_seconds()}
         if api_key:
             kwargs["api_key"] = api_key
-        # if base_url:
-        #     kwargs["base_url"] = base_url
-        return OpenAIEmbeddings(model=model or "text-embedding-3-large", api_key=api_key)
+        kwargs["base_url"] = base_url or "https://api.openai.com/v1"
+        return OpenAIEmbeddings(
+            model=model or "text-embedding-3-large",
+            **kwargs,
+        )
     if provider == "cohere":
         from langchain_cohere import CohereEmbeddings
 

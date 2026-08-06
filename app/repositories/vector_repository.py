@@ -930,6 +930,11 @@ class PgVectorRepository(VectorRepository):
                 "tenant_id": str(tenant_id),
             })
 
+        # Determine vector dimension from the actual embedding output so the
+        # table is created with the correct dimension (e.g. 1536 for
+        # text-embedding-3-small, not a hardcoded 384).
+        vec_dim = len(embeddings[0]) if embeddings else 384
+
         # Bind the embedding+cmetadata columns to their pg type adapters so
         # SQLAlchemy emits the right cast without us writing `::vector`/`::jsonb`
         # in the literal SQL (which fights SQLAlchemy's bind parser when it
@@ -940,7 +945,7 @@ class PgVectorRepository(VectorRepository):
             VALUES
                 (:uuid, :collection_id, :embedding, :document, :cmetadata, :custom_id, :tenant_id)
         """).bindparams(
-            bindparam("embedding", type_=Vector(384)),
+            bindparam("embedding", type_=Vector(vec_dim)),
             bindparam("cmetadata", type_=JSONB),
         )
 
@@ -1213,7 +1218,7 @@ class PgVectorRepository(VectorRepository):
             WHERE {' AND '.join(where_clauses)}
             ORDER BY e.embedding <=> :qvec
             LIMIT :top_k
-        """).bindparams(bindparam("qvec", type_=Vector(384)))
+        """).bindparams(bindparam("qvec", type_=Vector(len(query_vector))))
 
         # Reuse the LangChain PGVector store's pooled engine — creating a
         # fresh engine + disposing per call costs ~50ms each (engine init,
