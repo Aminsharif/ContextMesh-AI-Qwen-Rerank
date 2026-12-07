@@ -18,7 +18,6 @@ export function ProcessingTracker() {
     setProgress,
     setCurrentDocumentId,
     fetchDocuments,
-    documents,
   } = useIngestionStore();
 
   useEffect(() => {
@@ -71,10 +70,6 @@ export function ProcessingTracker() {
       window.clearInterval(intervalId);
     };
   }, [currentDocumentId, fetchDocuments, setCurrentDocumentId, setProgress]);
-
-  const currentDocument = currentDocumentId
-    ? documents.find((doc) => doc.id === currentDocumentId)
-    : undefined;
 
   const displayProgress = progress;
   const clampedProgress = Math.max(0, Math.min(100, Math.round(displayProgress)));

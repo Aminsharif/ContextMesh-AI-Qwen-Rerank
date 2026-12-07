@@ -377,7 +377,7 @@ const StreamSession = ({
   assistantId: string;
 }) => {
   const [threadId, setThreadId] = useQueryState("threadId");
-  const { getThreads, setThreads, updateThreadMetadata, threads } = useThreads();
+  const { getThreads, setThreads, threads } = useThreads();
   const { session, isLoading: authLoading } = useAuthContext();
   const userId = session?.user?.id;
   
@@ -604,7 +604,9 @@ const StreamSession = ({
         if (init.body && typeof init.body === "string") {
           try {
             bodyObj = JSON.parse(init.body);
-          } catch (e) {}
+          } catch {
+            // Ignore malformed JSON bodies; fall back to an empty object.
+          }
         }
         if (!bodyObj.metadata) {
           bodyObj.metadata = {};

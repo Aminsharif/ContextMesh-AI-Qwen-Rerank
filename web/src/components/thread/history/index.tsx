@@ -1,7 +1,7 @@
 
 import { useThreads } from "@/providers/Thread";
 import { Thread } from "@langchain/langgraph-sdk";
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback } from "react";
 
 import { getContentString } from "../utils";
 import { useQueryState, parseAsBoolean } from "nuqs";
