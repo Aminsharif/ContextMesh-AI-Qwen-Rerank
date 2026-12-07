@@ -32,7 +32,7 @@ export const adminNavItems = [
   { label: "Release Readiness", href: "/admin/release-readiness", icon: ShieldCheck },
   { label: "Vector Stores", href: "/admin/vector-stores", icon: Activity },
   { label: "Usage Analytics", href: "/admin/usage", icon: BarChart3 },
-  { label: "Logs", href: "/admin/logs", icon: FileText },
+  { label: "Retrieval Logs", href: "/admin/logs", icon: FileText },
   { label: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
