@@ -14,8 +14,8 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -215,6 +215,7 @@ __marimo__/
 
 # User-ingested content and pipeline artifacts — data, not source.
 # Belongs on disk/object storage, never in git.
-files/
-documents/
-scratch/
+/files/
+/documents/
+/uploads/
+/scratch/
