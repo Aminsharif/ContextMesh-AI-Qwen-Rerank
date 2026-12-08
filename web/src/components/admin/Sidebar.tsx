@@ -5,31 +5,21 @@ import { usePathname } from "next/navigation";
 import {
   Activity,
   BarChart3,
-  ClipboardCheck,
   FileText,
-  Gauge,
   GitBranch,
   LayoutDashboard,
   Layers,
-  Radar,
-  ShieldCheck,
   Settings,
   Shield,
-  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const adminNavItems = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { label: "Users", href: "/admin/users", icon: Users },
   { label: "LLM Providers", href: "/admin/providers", icon: Shield },
   { label: "LLM Models", href: "/admin/models", icon: Layers },
   { label: "Documents", href: "/admin/documents", icon: GitBranch },
-  { label: "Retrieval Eval", href: "/admin/retrieval-evaluation", icon: ClipboardCheck },
-  { label: "Retrieval Capacity", href: "/admin/retrieval-capacity", icon: Gauge },
-  { label: "Reliability", href: "/admin/retrieval-reliability", icon: Radar },
-  { label: "Release Readiness", href: "/admin/release-readiness", icon: ShieldCheck },
   { label: "Vector Stores", href: "/admin/vector-stores", icon: Activity },
   { label: "Usage Analytics", href: "/admin/usage", icon: BarChart3 },
   { label: "Retrieval Logs", href: "/admin/logs", icon: FileText },

@@ -12,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { SkeletonTable } from "@/components/ui/skeleton-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ProviderFormModal } from "@/components/admin/providers/ProviderFormModal";
+import { showContactSupportMessage } from "@/lib/contact-support";
 import { Shield, Plus } from "lucide-react";
 
 type Provider = {
@@ -80,29 +81,11 @@ export default function ProvidersPage() {
 
   // Form Handlers
   const openCreate = () => {
-    setEditing(null);
-    setFormValues({
-      name: "",
-      type: "cloud",
-      base_url: "",
-      api_key: "",
-      is_active: true,
-    });
-    setApiKeyValidation({ status: "idle", message: "" });
-    setFormOpen(true);
+    showContactSupportMessage("Adding", "a provider");
   };
 
-  const openEdit = (provider: Provider) => {
-    setEditing(provider);
-    setFormValues({
-      name: provider.name ?? "",
-      type: provider.type ?? "",
-      base_url: provider.base_url ?? "",
-      api_key: provider.api_key ?? "",
-      is_active: provider.is_active ?? true,
-    });
-    setApiKeyValidation({ status: "idle", message: "" });
-    setFormOpen(true);
+  const openEdit = () => {
+    showContactSupportMessage("Editing", "a provider");
   };
 
   // Validation Debounce
@@ -270,7 +253,7 @@ export default function ProvidersPage() {
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        onClick={() => openEdit(provider)}
+                                        onClick={() => openEdit()}
                                         className="h-8 bg-transparent border-[var(--chat-border)] text-[var(--chat-text-secondary)] hover:text-[var(--chat-text-primary)] hover:bg-[var(--chat-surface-hover)]"
                                     >
                                         Edit
@@ -278,7 +261,9 @@ export default function ProvidersPage() {
                                     <Button
                                         variant="destructive"
                                         size="sm"
-                                        onClick={() => setDeleteTarget(provider)}
+                                        onClick={() =>
+                                          showContactSupportMessage("Deleting", "a provider")
+                                        }
                                         className="h-8 bg-transparent border-destructive/30 text-destructive hover:bg-destructive hover:text-destructive-foreground"
                                     >
                                         Delete

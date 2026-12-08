@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { llmModelsApi, llmProvidersApi, llmSettingsApi } from "@/lib/api";
+import { showContactSupportMessage } from "@/lib/contact-support";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/ui/page-header";
 
@@ -237,75 +238,7 @@ export default function SettingsPage() {
   ]);
 
   const handleSubmit = async () => {
-    const temperature = Number(formValues.temperature);
-    const maxTokens = Number(formValues.max_tokens);
-    const chunkSize = Number(formValues.chunk_size);
-    const chunkOverlap = Number(formValues.chunk_overlap);
-    if (
-      Number.isNaN(temperature) ||
-      Number.isNaN(maxTokens) ||
-      Number.isNaN(chunkSize) ||
-      Number.isNaN(chunkOverlap)
-    ) {
-      toast.error("Please enter valid numeric values.");
-      return;
-    }
-    const nextConfig: Record<string, unknown> = {};
-    if (formValues.chat_provider_id) {
-      nextConfig.chat_provider_id = formValues.chat_provider_id;
-    } else {
-      delete nextConfig.chat_provider_id;
-    }
-    if (formValues.chat_model_id) {
-      nextConfig.chat_model_id = formValues.chat_model_id;
-    } else {
-      delete nextConfig.chat_model_id;
-    }
-    if (formValues.embedding_provider_id) {
-      nextConfig.embedding_provider_id = formValues.embedding_provider_id;
-    } else {
-      delete nextConfig.embedding_provider_id;
-    }
-    if (formValues.embedding_model_id) {
-      nextConfig.embedding_model_id = formValues.embedding_model_id;
-    } else {
-      delete nextConfig.embedding_model_id;
-    }
-    if (formValues.reranker_provider_id) {
-      nextConfig.reranker_provider_id = formValues.reranker_provider_id;
-    } else {
-      delete nextConfig.reranker_provider_id;
-    }
-    if (formValues.reranker_model_id) {
-      nextConfig.reranker_model_id = formValues.reranker_model_id;
-    } else {
-      delete nextConfig.reranker_model_id;
-    }
-    setFormLoading(true);
-    const payload = {
-      temperature,
-      max_tokens: maxTokens,
-      chunk_size: chunkSize,
-      chunk_overlap: chunkOverlap,
-      model_config: Object.keys(nextConfig).length ? nextConfig : null,
-    };
-    try {
-      const targetSetting = activeSetting;
-      if (targetSetting) {
-        await llmSettingsApi.update(targetSetting.id, payload);
-        toast.success("Settings updated.");
-      } else {
-        await llmSettingsApi.create(payload);
-        toast.success("Settings created.");
-      }
-      await loadSettings();
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to save settings.",
-      );
-    } finally {
-      setFormLoading(false);
-    }
+    showContactSupportMessage("Saving", "LLM settings");
   };
 
   const handleDelete = async () => {
@@ -575,18 +508,19 @@ export default function SettingsPage() {
               />
             </div>
           </div>
-          {/* <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             {activeSetting ? (
               <Button
                 variant="destructive"
                 className="w-full sm:w-auto"
-                onClick={() => setDeleteTarget(activeSetting)}
-                disabled={formLoading}
+                onClick={() =>
+                  showContactSupportMessage("Deleting", "LLM settings")
+                }
               >
                 Delete Settings
               </Button>
             ) : null}
-          </div> */}
+          </div>
         </CardContent>
       </Card>
       <ConfirmationDialog

@@ -178,18 +178,6 @@ export default function SigninInterface() {
           </form>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
-          <div className="w-full border-t pt-4">
-            <p className="text-muted-foreground mb-2 text-center text-sm">
-              Don&apos;t have an account?{" "}
-              <Link
-                href="/signup"
-                className="text-primary font-medium hover:underline"
-              >
-                Sign up
-              </Link>
-            </p>
-          </div>
-          
           {/* Demo Credentials Section */}
           <div className="w-full rounded-lg bg-muted/50 p-3 text-xs">
             <p className="mb-2 text-center font-medium text-muted-foreground">
@@ -199,10 +187,6 @@ export default function SigninInterface() {
               <div className="flex">
                 <span className="font-mono text-muted-foreground">Admin:</span>&ensp;
                 <span className="font-mono">admin@example.com/Admin@12345</span>
-              </div>
-              <div className="flex">
-                <span className="font-mono text-muted-foreground">User:</span>&ensp;
-                <span className="font-mono">user@example.com/User@12345</span>
               </div>
             </div>
           </div>

@@ -116,7 +116,7 @@ class RetrievalAuditService:
 
     def list_logs(
         self,
-        tenant_id: str,
+        tenant_id: str | None,
         user_id: str | None,
         request_id: str | None,
         thread_id: str | None,

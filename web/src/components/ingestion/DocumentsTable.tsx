@@ -21,6 +21,7 @@ import { useIngestionStore } from "@/store/ingestionStore";
 import { DocumentRow } from "@/components/ingestion/DocumentRow";
 import { EmptyState } from "@/components/ingestion/EmptyState";
 import { ingestionApi } from "@/lib/api";
+import { showContactSupportMessage } from "@/lib/contact-support";
 import { toast } from "sonner";
 import type { DocumentRecord } from "@/types/document";
 
@@ -138,9 +139,8 @@ export function DocumentsTable() {
     };
   }, [selectedDocument]);
 
-  const startRename = (document: DocumentRecord) => {
-    setRenameTarget(document);
-    setRenameValue(document.name);
+  const startRename = (_document: DocumentRecord) => {
+    showContactSupportMessage("Renaming", "a document");
   };
 
   const handleReindex = async (document: DocumentRecord) => {
@@ -323,10 +323,9 @@ export function DocumentsTable() {
                       onView={(doc) => setSelectedDocument(doc)}
                       onReindex={handleReindex}
                       onRename={startRename}
-                      onDelete={(doc) => {
-                        setDeleteTarget(doc);
-                        setDeleteDialogOpen(true);
-                      }}
+                      onDelete={() =>
+                        showContactSupportMessage("Deleting", "a document")
+                      }
                     />
                   );
                 })}

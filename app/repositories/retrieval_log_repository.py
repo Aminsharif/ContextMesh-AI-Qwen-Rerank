@@ -30,7 +30,7 @@ class RetrievalLogRepository:
 
     def list_logs(
         self,
-        tenant_id: str,
+        tenant_id: str | None,
         user_id: str | None,
         request_id: str | None,
         thread_id: str | None,
@@ -39,7 +39,9 @@ class RetrievalLogRepository:
         limit: int,
         offset: int,
     ) -> tuple[list[RetrievalLog], int]:
-        predicates = [RetrievalLog.tenant_id == tenant_id]
+        predicates = []
+        if tenant_id:
+            predicates.append(RetrievalLog.tenant_id == tenant_id)
         if user_id:
             predicates.append(RetrievalLog.user_id == user_id)
         if request_id:
@@ -50,7 +52,9 @@ class RetrievalLogRepository:
             predicates.append(RetrievalLog.created_at >= date_from)
         if date_to:
             predicates.append(RetrievalLog.created_at <= date_to)
-        base_query = select(RetrievalLog).where(and_(*predicates))
+        base_query = select(RetrievalLog)
+        if predicates:
+            base_query = base_query.where(and_(*predicates))
         total = int(
             self.db.execute(
                 select(func.count()).select_from(base_query.subquery())

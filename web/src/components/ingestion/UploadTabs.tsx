@@ -1,9 +1,8 @@
 "use client";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FileIcon, Globe } from "lucide-react";
+import { FileIcon } from "lucide-react";
 import { FileUploadCard } from "@/components/ingestion/FileUploadCard";
-import { UrlIngestionCard } from "@/components/ingestion/UrlIngestionCard";
 
 export function UploadTabs() {
   return (
@@ -33,19 +32,9 @@ export function UploadTabs() {
             <FileIcon className="size-4" />
             Upload Files
           </TabsTrigger>
-          <TabsTrigger
-            value="url"
-            className="inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2 text-sm font-semibold transition-all data-[state=active]:bg-[var(--chat-surface)] data-[state=active]:text-[var(--chat-accent)] data-[state=active]:shadow-sm"
-          >
-            <Globe className="size-4" />
-            Add URL
-          </TabsTrigger>
         </TabsList>
         <TabsContent value="upload" className="mt-0 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
           <FileUploadCard />
-        </TabsContent>
-        <TabsContent value="url" className="mt-0 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-          <UrlIngestionCard />
         </TabsContent>
       </Tabs>
     </div>

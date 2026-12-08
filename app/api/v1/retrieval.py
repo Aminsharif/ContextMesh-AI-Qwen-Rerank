@@ -54,12 +54,13 @@ def list_retrieval_logs(
     try:
         from_dt = _parse_datetime(date_from, "date_from")
         to_dt = _parse_datetime(date_to, "date_to")
-        effective_user_id = user_id
-        tenant_scope = current_user.id
         if current_user.role != "admin":
             effective_user_id = current_user.id
-        elif effective_user_id:
-            tenant_scope = effective_user_id
+            tenant_scope = current_user.id
+        else:
+            # Admins audit every tenant. An explicit user filter narrows the results.
+            effective_user_id = user_id
+            tenant_scope = None
         service = RetrievalAuditService(db)
         rows, total = service.list_logs(
             tenant_id=tenant_scope,

@@ -19,6 +19,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { SkeletonTable } from "@/components/ui/skeleton-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ModelFormModal } from "@/components/admin/models/ModelFormModal";
+import { showContactSupportMessage } from "@/lib/contact-support";
 import { Layers, Plus } from "lucide-react";
 
 type Provider = {
@@ -111,40 +112,11 @@ export default function ModelsPage() {
 
   // Form Handlers
   const openCreate = () => {
-    setEditing(null);
-    setFormValues({
-      provider_id: providers[0]?.id ?? "",
-      name: "",
-      model: "",
-      model_type: "chat",
-      context_size: "8192",
-      input_cost: "0",
-      output_cost: "0",
-      embedding_dimension: "",
-      is_active: true,
-    });
-    setModelValidation({ status: "idle", message: "" });
-    setFormOpen(true);
+    showContactSupportMessage("Adding", "a model");
   };
 
-  const openEdit = (model: LLMModel) => {
-    setEditing(model);
-    setFormValues({
-      provider_id: model.provider_id,
-      name: model.name ?? "",
-      model: model.model ?? "",
-      model_type: model.model_type ?? "chat",
-      context_size: String(model.context_size ?? 0),
-      input_cost: String(model.input_cost ?? 0),
-      output_cost: String(model.output_cost ?? 0),
-      embedding_dimension:
-        model.embedding_dimension !== null && model.embedding_dimension !== undefined
-          ? String(model.embedding_dimension)
-          : "",
-      is_active: model.is_active ?? true,
-    });
-    setModelValidation({ status: "idle", message: "" });
-    setFormOpen(true);
+  const openEdit = () => {
+    showContactSupportMessage("Editing", "a model");
   };
 
   // Validation Debounce
@@ -344,7 +316,7 @@ export default function ModelsPage() {
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        onClick={() => openEdit(model)}
+                                        onClick={() => openEdit()}
                                         className="h-8 bg-transparent border-[var(--chat-border)] text-[var(--chat-text-secondary)] hover:text-[var(--chat-text-primary)] hover:bg-[var(--chat-surface-hover)]"
                                     >
                                         Edit
@@ -352,7 +324,9 @@ export default function ModelsPage() {
                                     <Button
                                         variant="destructive"
                                         size="sm"
-                                        onClick={() => setDeleteTarget(model)}
+                                        onClick={() =>
+                                          showContactSupportMessage("Deleting", "a model")
+                                        }
                                         className="h-8 bg-transparent border-destructive/30 text-destructive hover:bg-destructive hover:text-destructive-foreground"
                                     >
                                         Delete
